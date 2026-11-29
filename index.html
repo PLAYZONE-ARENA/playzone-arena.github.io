@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PlayZone Arena - Free online games for mobile and desktop.">
+<meta name="theme-color" content="#101326">
+<title>PlayZone Arena - Online Gaming</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1020;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#191e35;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:bold;color:#a78bff}
+nav{display:flex;gap:14px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none}
+button{border:0;background:#7951ff;color:white;padding:13px 19px;border-radius:10px;font-weight:bold;cursor:pointer}
+button:hover{background:#9b7aff}
+.hero{text-align:center;padding:65px 15px;background:linear-gradient(135deg,#39216c,#151a35)}
+.hero h1{font-size:clamp(32px,7vw,55px);margin:0}
+.hero p{color:#d0c9e8}
+.container{max-width:1150px;margin:auto;padding:30px 18px}
+.heading{text-align:center;color:#bba7ff;font-size:30px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:#1b2340;border:1px solid #343d60;border-radius:17px;padding:25px;text-align:center}
+.card .emoji{font-size:60px}
+.card h3{font-size:23px;margin:10px}
+.card p{color:#bdc3d8;min-height:40px}
+.card button{width:100%;font-size:16px}
+.info{background:#1b2340;padding:25px;border-radius:14px;margin:20px 0;color:#c9cde0}
+.info a,footer a{color:#bcaaff}
+footer{text-align:center;background:#191e35;padding:30px;color:#bbb}
+select{padding:10px;border-radius:8px;background:#272d48;color:white}
+#gameScreen{
+display:none;position:fixed;inset:0;z-index:1000;
+background:#090d1b;overflow-y:auto;padding:15px;
+}
+.gameTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gameTop h2{color:#bba7ff}
+.gameContent{text-align:center;max-width:750px;margin:25px auto}
+.gameContent h2{font-size:30px}
+#snakeCanvas{background:#18223a;border:3px solid #7951ff;border-radius:12px;width:min(90vw,400px);height:auto}
+.controls{display:grid;grid-template-columns:repeat(3,65px);gap:7px;justify-content:center;margin:20px auto}
+.controls button{height:60px;padding:0;font-size:25px;touch-action:none}
+.controls .empty{visibility:hidden}
+.bigButton{font-size:19px;padding:17px 30px;margin:8px}
+.board{display:grid;grid-template-columns:repeat(3,90px);gap:8px;justify-content:center;margin:25px auto}
+.cell{height:90px;background:#283251;border-radius:12px;display:grid;place-items:center;font-size:38px;cursor:pointer}
+.memory{display:grid;grid-template-columns:repeat(4,65px);gap:9px;justify-content:center;margin:25px auto}
+.memory button{height:65px;padding:0;font-size:25px}
+.result{font-size:22px;margin:20px}
+input{padding:14px;background:#252d49;color:white;border:1px solid #777;border-radius:8px;width:150px;font-size:18px}
+.hidden{display:none!important}
+@media(max-width:550px){
+header{justify-content:center}
+nav{justify-content:center}
+.hero{padding:45px 12px}
+.card .emoji{font-size:50px}
+.board{grid-template-columns:repeat(3,75px)}
+.cell{height:75px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🎮 PLAYZONE ARENA</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#games">Games</a>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+</nav>
+<select id="lang">
+<option value="fr">Français</option>
+<option value="en">English</option>
+</select>
+</header>
+
+<section class="hero" id="home">
+<h1>PLAYZONE ARENA</h1>
+<p data-fr="Ton univers de jeux en ligne gratuits !" data-en="Your world of free online games!">Ton univers de jeux en ligne gratuits !</p>
+<button onclick="document.getElementById('games').scrollIntoView({behavior:'smooth'})" data-fr="JOUER MAINTENANT" data-en="PLAY NOW">JOUER MAINTENANT</button>
+</section>
+
+<section class="container" id="games">
+<h2 class="heading" data-fr="🎮 CHOISIS TON JEU" data-en="🎮 CHOOSE YOUR GAME">🎮 CHOISIS TON JEU</h2>
+<div class="games">
+
+<div class="card">
+<div class="emoji">🐍</div>
+<h3>Snake Game</h3>
+<p data-fr="Dirige le serpent et mange les fruits sans te cogner !" data-en="Guide the snake and eat fruit without crashing!">Dirige le serpent et mange les fruits sans te cogner !</p>
+<button onclick="openGame('snake')" data-fr="JOUER" data-en="PLAY">JOUER</button>
+</div>
+
+<div class="card">
+<div class="emoji">⭕</div>
+<h3>Tic Tac Toe</h3>
+<p data-fr="Défie un ami dans ce jeu classique." data-en="Challenge a friend in this classic game.">Défie un ami dans ce jeu classique.</p>
+<button onclick="openGame('tic')" data-fr="JOUER" data-en="PLAY">JOUER</button>
+</div>
+
+<div class="card">
+<div class="emoji">🧠</div>
+<h3>Memory Match</h3>
+<p data-fr="Trouve les cartes identiques." data-en="Find matching cards.">Trouve les cartes identiques.</p>
+<button onclick="openGame('memory')" data-fr="JOUER" data-en="PLAY">JOUER</button>
+</div>
+
+<div class="card">
+<div class="emoji">🔢</div>
+<h3>Number Guess</h3>
+<p data-fr="Trouve le nombre secret entre 1 et 100." data-en="Guess the secret number from 1 to 100.">Trouve le nombre secret entre 1 et 100.</p>
+<button onclick="openGame('guess')" data-fr="JOUER" data-en="PLAY">JOUER</button>
+</div>
+
+<div class="card">
+<div class="emoji">⚡</div>
+<h3>Speed Challenge</h3>
+<p data-fr="Teste tes réflexes pendant 10 secondes." data-en="Test your reflexes for 10 seconds.">Teste tes réflexes pendant 10 secondes.</p>
+<button onclick="openGame('speed')" data-fr="JOUER" data-en="PLAY">JOUER</button>
+</div>
+
+</div>
+</section>
+
+<!-- FULLSCREEN GAME WINDOW -->
+<div id="gameScreen">
+<div class="gameTop">
+<button onclick="closeGame()">← <span data-fr="RETOUR" data-en="BACK">RETOUR</span></button>
+<strong>🎮 PLAYZONE ARENA</strong>
+<button onclick="toggleFull()">⛶ <span data-fr="PLEIN ÉCRAN" data-en="FULLSCREEN">PLEIN ÉCRAN</span></button>
+</div>
+
+<div class="gameContent hidden" id="snake">
+<h2>🐍 Snake Game</h2>
+<p data-fr="Utilise les flèches pour diriger le serpent." data-en="Use the arrows to control the snake.">Utilise les flèches pour diriger le serpent.</p>
+<div class="result" id="snakeScore">Score : 0</div>
+<canvas id="snakeCanvas" width="400" height="400"></canvas>
+<div class="controls">
+<span class="empty"></span>
+<button onclick="changeDir(0,-1)">⬆️</button>
+<span class="empty"></span>
+<button onclick="changeDir(-1,0)">⬅️</button>
+<button onclick="changeDir(0,1)">⬇️</button>
+<button onclick="changeDir(1,0)">➡️</button>
+</div>
+<button class="bigButton" onclick="startSnake()" data-fr="COMMENCER / RECOMMENCER" data-en="START / RESTART">COMMENCER / RECOMMENCER</button>
+<div class="result" id="snakeMessage"></div>
+</div>
+
+<div class="gameContent hidden" id="tic">
+<h2>⭕ Tic Tac Toe</h2>
+<p data-fr="Joue à deux joueurs sur le même appareil." data-en="Play with two players on the same device.">Joue à deux joueurs sur le même appareil.</p>
+<div class="board" id="ticBoard"></div>
+<div class="result" id="ticResult">Tour de X</div>
+<button onclick="resetTic()" data-fr="NOUVELLE PARTIE" data-en="NEW GAME">NOUVELLE PARTIE</button>
+</div>
+
+<div class="gameContent hidden" id="memory">
+<h2>🧠 Memory Match</h2>
+<p data-fr="Retrouve les 6 paires." data-en="Find all 6 pairs.">Retrouve les 6 paires.</p>
+<div class="memory" id="memoryBoard"></div>
+<div class="result" id="memoryResult"></div>
+<button onclick="startMemory()" data-fr="RECOMMENCER" data-en="RESTART">RECOMMENCER</button>
+</div>
+
+<div class="gameContent hidden" id="guess">
+<h2>🔢 Number Guess</h2>
+<p data-fr="Devine un nombre entre 1 et 100." data-en="Guess a number between 1 and 100.">Devine un nombre entre 1 et 100.</p>
+<input type="number" id="guessInput" min="1" max="100" placeholder="1 - 100">
+<button onclick="checkGuess()" data-fr="VÉRIFIER" data-en="CHECK">VÉRIFIER</button>
+<div class="result" id="guessResult"></div>
+<button onclick="resetGuess()" data-fr="RECOMMENCER" data-en="RESTART">RECOMMENCER</button>
+</div>
+
+<div class="gameContent hidden" id="speed">
+<h2>⚡ Speed Challenge</h2>
+<p data-fr="Clique le plus de fois possible en 10 secondes !" data-en="Click as many times as possible in 10 seconds!">Clique le plus de fois possible en 10 secondes !</p>
+<div class="result" id="speedScore">Score : 0</div>
+<button class="bigButton" onclick="speedStart()" data-fr="COMMENCER" data-en="START">COMMENCER</button>
+<button class="bigButton" onclick="speedClick()">⚡ CLICK!</button>
+<div class="result" id="speedMessage"></div>
+</div>
+</div>
+
+<section class="container" id="about">
+<h2 class="heading" data-fr="À PROPOS" data-en="ABOUT US">À PROPOS</h2>
+<div class="info">
+<p data-fr="PlayZone Arena est une plateforme de divertissement proposant des jeux accessibles sur téléphone, tablette et ordinateur. Notre objectif est de rendre le jeu en ligne amusant et accessible." data-en="PlayZone Arena is an entertainment platform offering games on phones, tablets and computers. Our goal is to make online gaming fun and accessible.">PlayZone Arena est une plateforme de divertissement proposant des jeux accessibles sur téléphone, tablette et ordinateur. Notre objectif est de rendre le jeu en ligne amusant et accessible.</p>
+</div>
+</section>
+
+<section class="container" id="contact">
+<h2 class="heading" data-fr="CONTACT" data-en="CONTACT">CONTACT</h2>
+<div class="info">
+<p data-fr="Pour toute question ou demande professionnelle :" data-en="For questions or business inquiries:">Pour toute question ou demande professionnelle :</p>
+<a href="mailto:alleckmc53@gmail.com">alleckmc53@gmail.com</a>
+</div>
+</section>
+
+<section class="container" id="privacy">
+<h2 class="heading" data-fr="CONFIDENTIALITÉ" data-en="PRIVACY POLICY">CONFIDENTIALITÉ</h2>
+<div class="info">
+<p data-fr="Nous respectons la confidentialité de nos visiteurs. Les jeux actuels ne nécessitent pas de compte utilisateur. Si des services publicitaires ou analytiques sont activés, leurs technologies et cookies seront expliqués ici et dans les paramètres de consentement applicables." data-en="We respect visitor privacy. Current games do not require user accounts. If advertising or analytics services are enabled, their technologies and cookies will be explained here and in applicable consent settings.">Nous respectons la confidentialité de nos visiteurs. Les jeux actuels ne nécessitent pas de compte utilisateur. Si des services publicitaires ou analytiques sont activés, leurs technologies et cookies seront expliqués ici et dans les paramètres de consentement applicables.</p>
+<p><a href="https://policies.google.com/privacy">Google Privacy Policy</a></p>
+<p>Contact : alleckmc53@gmail.com</p>
+</div>
+</section>
+
+<section class="container" id="terms">
+<h2 class="heading" data-fr="CONDITIONS D'UTILISATION" data-en="TERMS OF USE">CONDITIONS D'UTILISATION</h2>
+<div class="info">
+<p data-fr="Les jeux sont proposés à des fins de divertissement. Les visiteurs doivent utiliser le site de façon légale et respectueuse. Les fonctionnalités peuvent être mises à jour. Pour toute question, contactez-nous." data-en="Games are provided for entertainment. Visitors must use the website lawfully and respectfully. Features may be updated. Contact us with any questions.">Les jeux sont proposés à des fins de divertissement. Les visiteurs doivent utiliser le site de façon légale et respectueuse. Les fonctionnalités peuvent être mises à jour. Pour toute question, contactez-nous.</p>
+<p>alleckmc53@gmail.com</p>
+</div>
+</section>
+
+<footer>
+<strong>🎮 PLAYZONE ARENA</strong>
+<p>Play. Have Fun. Play Again!</p>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+<a href="#privacy">Privacy</a>
+<a href="#terms">Terms</a>
+<p>© 2026 PlayZone Arena. All rights reserved.</p>
+</footer>
+
+<script>
+// LANGUAGE
+document.getElementById("lang").onchange=function(){
+let l=this.value;
+document.documentElement.lang=l;
+document.querySelectorAll("[data-fr]").forEach(e=>e.textContent=e.dataset[l]);
+};
+
+// FULLSCREEN GAME MANAGEMENT
+let currentGame="";
+function openGame(id){
+currentGame=id;
+document.getElementById("gameScreen").style.display="block";
+document.body.style.overflow="hidden";
+document.querySelectorAll(".gameContent").forEach(e=>e.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="snake")drawSnake();
+if(id==="tic")drawTic();
+if(id==="memory")startMemory();
+if(id==="guess")resetGuess();
+if(id==="speed")resetSpeed();
+}
+function closeGame(){
+stopSnake();
+clearTimeout(speedTimer);
+document.getElementById("gameScreen").style.display="none";
+document.body.style.overflow="";
+}
+function toggleFull(){
+let el=document.getElementById("gameScreen");
+if(!document.fullscreenElement){el.requestFullscreen?.();}
+else{document.exitFullscreen?.();}
+}
+
+// SNAKE
+const canvas=document.getElementById("snakeCanvas");
+const ctx=canvas.getContext("2d");
+let snake,food,dx,dy,snakeScore,snakeTimer,snakeRunning=false;
+function startSnake(){
+stopSnake();
+snake=[{x:200,y:200},{x:180,y:200},{x:160,y:200}];
+dx=20;dy=0;snakeScore=0;
+food={x:100,y:100};
+snakeRunning=true;
+document.getElementById("snakeScore").textContent="Score: 0";
+document.getElementById("snakeMessage").textContent="";
+drawSnake();
+snakeTimer=setInterval(moveSnake,130);
+}
+function stopSnake(){
+clearInterval(snakeTimer);
+snakeRunning=false;
+}
+function drawSnake(){
+ctx.fillStyle="#18223a";
+ctx.fillRect(0,0,400,400);
+if(!snake)return;
+ctx.fillStyle="#ffb33f";
+ctx.fillRect(food.x,food.y,18,18);
+snake.forEach((p,i)=>{
+ctx.fillStyle=i===0?"#b99aff":"#55df9a";
+ctx.fillRect(p.x,p.y,18,18);
+});
+}
+function changeDir(x,y){
+if(x===-dx&&y===-dy)return;
+if(x===0&&y===0)return;
+dx=x*20;dy=y*20;
+}
+function moveSnake(){
+if(!snakeRunning)return;
+let head={x:snake[0].x+dx,y:snake[0].y+dy};
+if(head.x<0||head.x>=400||head.y<0||head.y>=400||
+snake.some(p=>p.x===head.x&&p.y===head.y)){
+stopSnake();
+document.getElementById("snakeMessage").textContent="Game Over! Score: "+snakeScore;
+return;
+}
+snake.unshift(head);
+if(head.x===food.x&&head.y===food.y){
+snakeScore++;
+document.getElementById("snakeScore").textContent="Score: "+snakeScore;
+food={x:Math.floor(Math.random()*20)*20,y:Math.floor(Math.random()*20)*20};
+}else snake.pop();
+drawSnake();
+}
+document.addEventListener("keydown",e=>{
+if(currentGame!=="snake")return;
+if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key))e.preventDefault();
+if(e.key==="ArrowUp")changeDir(0,-1);
+if(e.key==="ArrowDown")changeDir(0,1);
+if(e.key==="ArrowLeft")changeDir(-1,0);
+if(e.key==="ArrowRight")changeDir(1,0);
+});
+
+// TIC TAC TOE
+let tic=["","","","","","","","",""],player="X",ticEnd=false;
+function drawTic(){
+let el=document.getElementById("ticBoard");
+el.innerHTML="";
+tic.forEach((v,i)=>{
+let c=document.createElement("div");
+c.className="cell";c.textContent=v;
+c.onclick=()=>playTic(i);
+el.appendChild(c);
+});
+}
+function playTic(i){
+if(tic[i]||ticEnd)return;
+tic[i]=player;
+let lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+if(lines.some(line=>line.every(x=>tic[x]===player))){
+document.getElementById("ticResult").textContent=player+" wins!";
+ticEnd=true;
+}else if(tic.every(x=>x)){
+document.getElementById("ticResult").textContent="Draw!";
+ticEnd=true;
+}else{
+player=player==="X"?"O":"X";
+document.getElementById("ticResult").textContent="Turn: "+player;
+}
+drawTic();
+}
+function resetTic(){
+tic=["","","","","","","","",""];
+player="X";ticEnd=false;
+document.getElementById("ticResult").textContent="Turn: X";
+drawTic();
+}
+
+// MEMORY
+const icons=["🍎","🚀","⚽","⭐","🎯","🐱"];
+let firstCard=null,memoryLock=false,memoryPairs=0;
+function startMemory(){
+let arr=[...icons,...icons].sort(()=>Math.random()-.5);
+firstCard=null;memoryLock=false;memoryPairs=0;
+document.getElementById("memoryResult").textContent="";
+let area=document.getElementById("memoryBoard");
+area.innerHTML="";
+arr.forEach(icon=>{
+let b=document.createElement("button");
+b.textContent="?";
+b.onclick=()=>{
+if(memoryLock||b.textContent!=="?")return;
+b.textContent=icon;
+if(!firstCard){firstCard=b;return;}
+let first=firstCard;firstCard=null;
+if(first.textContent===b.textContent){
+memoryPairs++;
+if(memoryPairs===6)document.getElementById("memoryResult").textContent="You win!";
+}else{
+memoryLock=true;
+setTimeout(()=>{first.textContent="?";b.textContent="?";memoryLock=false;},700);
+}
+};
+area.appendChild(b);
+});
+}
+
+// NUMBER GUESS
+let secret=0;
+function resetGuess(){
+secret=Math.floor(Math.random()*100)+1;
+document.getElementById("guessInput").value="";
+document.getElementById("guessResult").textContent="";
+}
+function checkGuess(){
+let n=Number(document.getElementById("guessInput").value);
+let out=document.getElementById("guessResult");
+if(!Number.isInteger(n)||n<1||n>100){out.textContent="Enter a number from 1 to 100";return;}
+if(n===secret)out.textContent="Congratulations! You win!";
+else if(n<secret)out.textContent="Too low! Try again.";
+else out.textContent="Too high! Try again.";
+}
+
+// SPEED CHALLENGE
+let speedCount=0,speedActive=false,speedTimer;
+function resetSpeed(){
+clearTimeout(speedTimer);speedActive=false;speedCount=0;
+document.getElementById("speedScore").textContent="Score: 0";
+document.getElementById("speedMessage").textContent="";
+}
+function speedStart(){
+resetSpeed();speedActive=true;
+speedTimer=setTimeout(()=>{
+speedActive=false;
+document.getElementById("speedMessage").textContent="Time up! Final score: "+speedCount;
+},10000);
+}
+function speedClick(){
+if(!speedActive)return;u
+speedCount++;
+document.getElementById("speedScore").textContent="Score: "+speedCount;
+}
+</script>
+</body>
+</html>
